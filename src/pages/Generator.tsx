@@ -1,7 +1,8 @@
 import { useState } from "react"
 import Title from "../components/Title"
 import UploadZone from "../components/UploadZone"
-import { RectangleCircleIcon, RectangleVerticalIcon } from "lucide-react"
+import { Loader2Icon, RectangleCircleIcon, RectangleHorizontalIcon, RectangleVerticalIcon, Wand2Icon } from "lucide-react"
+import { PrimaryButton } from "../components/Buttons"
 
 
 const Generator = () => {
@@ -15,9 +16,9 @@ const Generator = () => {
     const [userPrompt, setUserPrompt]= useState('')
     const [isGenerating, setIsGenerating]= useState(false)
 
-    const handleFileChange =(e: React.ChangeEvent<HTMLInputElement>, type:'prodct'| 'model')=>{
+    const handleFileChange =(e: React.ChangeEvent<HTMLInputElement>, type:'product'| 'model')=>{
         if(e.target.files && e.target.files[0]){
-            if(type === 'prodct') setProductImage(e.target.files[0]);
+            if(type === 'product') setProductImage(e.target.files[0]);
             else setModeLImage(e.target.files[0])
         }
     }
@@ -36,7 +37,7 @@ const Generator = () => {
                 {/* left col */}
                 <div className="flex flex-col w-full sm:max-w-60 gap-8 mt-8 mb-12">
                     <UploadZone label="Product Image" file={productImage} onClear={()=>setProductImage (null)} onChange
-                    ={(e) =>handleFileChange(e,'prodct')}/>
+                    ={(e) =>handleFileChange(e,'product')}/>
                     <UploadZone label="Model Image" file={modeLImage} onClear={()=>setModeLImage (null)} onChange
                     ={(e) =>handleFileChange(e,'model')}/>
                 </div>
@@ -49,7 +50,7 @@ const Generator = () => {
                   </div>  
                   <div className="mb-4  text-gray-300">
                         <label htmlFor="productName" className="black text-sm mb-4">Product Name</label>
-                        <input type="text " id="productName" value={productName} onChange={(e)=>setProductName(e. target.value)}placeholder="Enter the name of the productw" required  className="w-full bg-white/3 rounded-lg border-2 p-4 text-sm border-violet-200/10 focus:border-viole-500/50 outline-none transition-all"/>
+                        <input type="text " id="productName" value={productName} onChange={(e)=>setProductName(e. target.value)}placeholder="Enter the name of the product" required  className="w-full bg-white/3 rounded-lg border-2 p-4 text-sm border-violet-200/10 focus:border-viole-500/50 outline-none transition-all"/>
                     
 
                   </div>
@@ -61,11 +62,27 @@ const Generator = () => {
                   </div>
                    <div className="mb-4  text-gray-300">
                     <label className="block text-sm mb-4"></label>
-                    <div className="flex gap-3"></div>
+                    <div className="flex gap-3">
                     <RectangleVerticalIcon onClick={()=>setAspectRatio('9:16')}
-                         className={'p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter $(aspectRatio === }'}/>
+                         className={`p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter ${aspectRatio ==="9:16" ? 'ring-violet-500/50 bg-white/10' : ''}` }/>
+                    <RectangleHorizontalIcon onClick={()=>setAspectRatio('16:9')}
+                         className={`p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter ${aspectRatio ==="16:9" ? 'ring-violet-500/50 bg-white/10' : ''}` }/>
+
                    </div>
                 </div>
+            </div>
+            </div>
+            <div className="flex justify-center mt-10"> 
+                <PrimaryButton disabled={isGenerating} className="px-10 py-3 rounded -md disabled:opacity-70 disabled: cursor-not -allowed">
+                    {isGenerating ?(
+                        <>
+                        <Loader2Icon className="size-5 animate-spin"/>Genrating....
+                        </>
+                    ):(
+                    <>
+                    <Wand2Icon className="size-5"/> Genrate image
+                    </>)}
+                </PrimaryButton>
             </div>
             
             </form>
@@ -73,4 +90,5 @@ const Generator = () => {
         </div>
     )
 }
+
 export default Generator

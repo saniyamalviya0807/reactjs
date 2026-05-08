@@ -1,11 +1,18 @@
 import { useState } from "react"
 import Title from "../components/Title"
 import UploadZone from "../components/UploadZone"
-import { Loader2Icon, RectangleCircleIcon, RectangleHorizontalIcon, RectangleVerticalIcon, Wand2Icon } from "lucide-react"
+import { Form, Loader2Icon, RectangleCircleIcon, RectangleHorizontalIcon, RectangleVerticalIcon, Wand2Icon } from "lucide-react"
 import { PrimaryButton } from "../components/Buttons"
+import{useAuth,useUser} from '@clerk/react'
+import{useNavigate}from "react-router-dom"
+import toast from "react-hot-toast"
+import api from "../configs/axios";
 
 
 const Generator = () => {
+    const{user}=useUser()
+    const{getToken}=useAuth()
+    const navigate =useNavigate()
    
     const [name,setName]= useState('')
     const [productName, setProductName,]= useState('')
@@ -25,6 +32,33 @@ const Generator = () => {
 
   const handleGenerate = async (e: React.FormEvent<HTMLFormElement>)=>{
     e.preventDefault();
+    if(!user)return toast('please login to generate')
+        if (!productImage||!modeLImage||!name||!productName||!aspectRatio)
+            return toast ('please fill all the required field')
+        try{
+            setIsGenerating(true);
+            const fromData= new FormData();
+            fromData.append('name',name)
+            fromData.append('productname',productName)
+            fromData.append('productDescription',productDescription)
+            fromData.append('userprompt',userPrompt)
+            fromData.append('aspectRatio',aspectRatio)
+            fromData.append('images',productImage)
+            fromData.append('image',modeLImage)
+            const token = await getToken()
+            const {data}= await api.post('/api/project/create',fromData,{
+                headers:{Authorization: `bearer ${token}`}
+
+            }) 
+            toast.success(data.message)
+            navigate('/result/'+ data.projectId)
+
+        }catch(error:any){
+            setIsGenerating(false);
+            toast.error(error?.response?.data?.message || error.message)
+            
+        }
+
   }
 
     return (

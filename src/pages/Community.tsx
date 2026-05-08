@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react"
 import type { Project } from "../types"
-import { dummyGenerations } from "../assets/assets"
+
 import { Loader2Icon } from "lucide-react"
 import ProjectCard from "../components/ProjectCard"
+import api from "../configs/axios"
+
+import toast from "react-hot-toast";
 
 
 const Community = () => {
@@ -10,10 +13,14 @@ const Community = () => {
     const[loading,setLoading] = useState(true)
 
     const fetchProjects = async()=>{
-        setTimeout(()=>{
-            setProjects(dummyGenerations);
+        try{
+            const{data}=await api.get(`/api/project/published`)
+            setProjects(data.projects);
             setLoading(false)
-        },3000)
+        }catch(error:any){
+            toast.error(error?.response?.data?.message||error.message);
+            console.log(error);
+        }
     }
 
     useEffect(()=>{

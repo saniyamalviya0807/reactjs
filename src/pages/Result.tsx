@@ -1,34 +1,70 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Project } from "../types";
-import { dummyGenerations } from "../assets/assets";
+
 import { ImageIcon, Loader2Icon, RefreshCwIcon, SparkleIcon, VideoIcon } from "lucide-react";
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { GhostButton, PrimaryButton } from "../components/Buttons";
+import { useAuth, useUser } from "@clerk/react";
+import api from "../configs/axios";
+import toast from "react-hot-toast";
 
 const Result= () => {
+    const { projectid } = useParams()
+    const { getToken } = useAuth()
+    const { user, isLoaded } = useUser()
+    const navigate = useNavigate()
 
     const [project, setProjectData] = useState<Project>({} as Project)
     const [loading, setLoading] = useState(true);
     const[isGenerating, setIsGenerating] = useState(false);
 
     const fetchProjectData = async ()=>{
-        setTimeout(()=>{
-            setProjectData(dummyGenerations[0])
+        try{
+            const token = await getToken()
+            const { data } = await api.get(`/api/user/projects/${projectid}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            setProjectData(data.project)
+            setIsGenerating(data.project.isGenerating)
             setLoading(false)
-        },3000)
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || error.message)
+            console.log(error)
+        }
     }
 
-    const handleGenerateVideo = async ()=>{
-        setIsGenerating(true);
+    const handleGenerateVideo = async () => {
+        setIsGenerating(true)
+        try {
+            const token = await getToken()
+            const { data } = await api.post(`/api/project/video`, { projectid }, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            setProjectData((prev) => ({
+                ...prev,
+                generatedVideo: data.videoUrl,
+                isGenerating: false
+            }))
+            toast.success(data.message || 'Video generation started')
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || error.message)
+            console.log(error)
+        } finally {
+            setIsGenerating(false)
+        }
     }
 
-    useEffect(()=>{
-        fetchProjectData();
-    },[])
+    useEffect(() => {
+        if (user && !project.id) {
+            fetchProjectData()
+        } else if (isLoaded && !user) {
+            navigate('/')
+        }
+    }, [user, isLoaded, navigate, project.id])
+
 
     return loading? (
-        <div className="h-scrren w-full flex items-center justify-center ">
+        <div className="h-screen w-full flex items-center justify-center ">
             <Loader2Icon className="size-9 animate-spin text-indigo"/>
         </div>
     ):(
@@ -36,7 +72,7 @@ const Result= () => {
             <div className="max-w-6xl mx-auto">
                 <header className="flex justify-between items-center mb-8 ">
                     <h1>Generation Result</h1>
-                    <Link to="/generate" className="btn-secondary text-sm flex itwems-center gap-2">
+                    <Link to="/generate" className="btn-secondary text-sm flex items-center gap-2">
                     <RefreshCwIcon className="w-4 h-4"/>
                     <p className="max-sm:hidden">New Generation</p>
                     </Link>

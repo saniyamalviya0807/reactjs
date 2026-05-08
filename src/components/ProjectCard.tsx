@@ -1,24 +1,53 @@
 import React ,{  useState } from "react"
 import type { Project } from "../types";
-import { useNavigate } from "react-router-dom";
+import { data, useNavigate } from "react-router-dom";
 import { EllipsisIcon, ImageIcon, Loader2Icon, PlaySquareIcon, Share2Icon, Trash2Icon } from "lucide-react";
 import { GhostButton, PrimaryButton } from "./Buttons.tsx";
+import api from "../configs/axios"
+import toast from "react-hot-toast";
+import { useAuth } from "@clerk/react";
 
 
 
 const ProjectCard = ({gen, setGenerations, forCommunity = false}:{gen: Project, setGenerations: React.Dispatch<React.SetStateAction<Project[]>>, forCommunity?: boolean}) =>{
    
+    const{getToken}= useAuth()
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
 
     const handleDelete  = async (id: string)=>{
         const confirm = window.confirm('are you sure you want to delete this project?');
         if(!confirm) return;
-        console.log(id);
+        try{
+            const token = await getToken()
+            await api.delete(`/api/project/${id}`,{
+                headers:{Authorization: `Bearer ${token}`}
+            })
+            setGenerations((generations)=> generations.filter((gen)=> gen.id !== id));
+            toast.success("Project deleted successfully");
+
+            
+        }catch (error:any){
+            toast.error(error?.response?.data?.message || error.message);
+            console.log(error);
+        }
     }
 
     const togglePublish = async (projectId: string)=>{
         console.log(projectId);
+        try{
+            const token = await getToken()
+            await api.get(`/api/user/publish/${projectId}`,{
+                headers:{Authorization: `Bearer ${token}`}
+            })
+            setGenerations((generations)=> generations.map((gen)=> gen.id === projectId ? 
+            {...gen, isPublished: (data as any).isPublished} : gen));
+
+            toast.success((data as any).isPublished ? 'Project published' : 'Project Unpublished');
+        }catch (error:any){
+            toast.error(error?.response?.data?.message || error.message);
+            console.log(error);
+        }
     }
    
     return(

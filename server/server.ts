@@ -15,17 +15,11 @@ const app = express();
 // Middleware
 app.use(cors())
 app.use(express.json());
+app.use(clerkMiddleware())
 
 const port = process.env.PORT || 5000;
 
-//middleware
-app.use(cors())
-
-
 app.post('/api/clerk',express.raw({ type: 'application/json' }), clerkwebhooks)
-
-app.use(express.json())
-app.use(clerkMiddleware())
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
@@ -34,7 +28,7 @@ app.get('/', (req: Request, res: Response) => {
 app.get("/debug-sentry", function mainHandler(req, res) {
   throw new Error("My first Sentry error!");
 });
-app.use('/api/user,user',userRouter)
+app.use('/api/user',userRouter)
 app.use('/api/project',projectRouter)
 
 // The error handler must be registered before any other error middleware and after all controllers

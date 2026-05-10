@@ -1,7 +1,7 @@
 import { useState } from "react"
 import Title from "../components/Title"
 import UploadZone from "../components/UploadZone"
-import { RectangleCircleIcon, RectangleVerticalIcon } from "lucide-react"
+import { RectangleCircleIcon, RectangleHorizontalIcon, RectangleVerticalIcon } from "lucide-react"
 
 
 const Generator = () => {
@@ -58,12 +58,15 @@ const Generator = () => {
                         <label htmlFor="productDescription" className="black text-sm mb-4">Product Description <span className="text-xs text-violet-400">(optional)</span></label>
                       <textarea name="" id="productDescription" rows={4} value={productDescription} onChange={(e)=>setProductDescription(e.target.value)} placeholder="Enter the description of the product" className="w-full bg-white/3 rounded-lg border-2 p-4 text-sm border-violet-200/10 focus:border-violet-500/50 outline-none resize-none transition-all"/>
 
-                  </div>
+                  </div> 
                    <div className="mb-4  text-gray-300">
-                    <label className="block text-sm mb-4"></label>
+                    <label className="block text-sm mb-4">Aspect Ratio</label>
                     <div className="flex gap-3"></div>
                     <RectangleVerticalIcon onClick={()=>setAspectRatio('9:16')}
-                         className={'p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter $(aspectRatio === }'}/>
+                         className={'p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter $(aspectRatio === "9:16"? "ring-violet-500/50 bg-white/10 " : ""}'}/>
+
+                     <RectangleHorizontalIcon onClick={()=>setAspectRatio('16:9')}
+                         className={'p-2.5 size-13 bg-white/6 rounded transition-all ring-2 ring-transparent cursor-poiter $(aspectRatio === "16:9"? "ring-violet-500/50 bg-white/10 " : ""}'}/>    
                    </div>
                 </div>
             </div>
